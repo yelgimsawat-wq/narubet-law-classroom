@@ -6,6 +6,8 @@ import { UnitVisuals } from "./Unit.jsx";
 
 const BOOK_PDF = "/study.pdf";
 const BOOK_NAME = "เอกสารประกอบการเรียนสังคมศึกษา6_ครูนฤเบศ.pdf";
+const BOOK_PDF_EN = "/study-en.pdf";
+const BOOK_NAME_EN = "Study_Material_Social_Studies_6_English_Edition_Narubet.pdf";
 
 function standaloneDoc(units, title) {
   const body = units
@@ -43,17 +45,67 @@ export default function Documents() {
       <PageHead
         title={tx("คลังเอกสารประกอบการเรียน (ส33102)", "Study Textbook & Documents Repository (SO33102)")}
         subtitle={tx(
-          "กฎหมายที่ประชาชนควรรู้ ชั้นมัธยมศึกษาปีที่ 6 · 82 หน้า ครบ 5 หน่วย อ่านออนไลน์หรือดาวน์โหลดได้ทันที",
-          "Essential Laws for Citizens (Grade 12) · Complete 82-page textbook across 5 learning units — read online or download."
+          "กฎหมายที่ประชาชนควรรู้ ชั้นมัธยมศึกษาปีที่ 6 · ครบทั้ง 5 หน่วย มีให้เลือกทั้งฉบับภาษาไทย (82 หน้า) และฉบับภาษาอังกฤษ (45 หน้า) อ่านออนไลน์หรือดาวน์โหลดได้ทันที",
+          "Essential Laws for Citizens (Grade 12) · Complete 5-unit textbook available in both Thai Edition (82 pages) and English Edition (45 pages) — read online or download."
         )}
         actions={
           <>
-            <a className="btn btn-primary" href={BOOK_PDF} download={BOOK_NAME}><Icon name="download" /> {tx("PDF 82 หน้า", "82-Page PDF")}</a>
-            <button type="button" className="btn btn-sky" onClick={() => setPdf({ url: BOOK_PDF, name: tx("เอกสารประกอบการเรียน (82 หน้า)", "Study Textbook (82 Pages)") })}><Icon name="book" /> {tx("เปิดดู PDF", "View PDF")}</button>
-            <button type="button" className="btn" onClick={() => downloadFile(standaloneDoc(content.units, bookFile), bookFile)}><Icon name="download" /> {tx("ฉบับดิจิทัล (.html)", "Digital Edition (.html)")}</button>
+            <button type="button" className="btn btn-primary" onClick={() => setPdf({ url: BOOK_PDF, name: tx("เอกสารประกอบการเรียน ฉบับภาษาไทย (82 หน้า)", "Study Material — Thai Edition (82 Pages)"), downloadName: BOOK_NAME })}>
+              <Icon name="book" /> {tx("เปิดดู PDF (ภาษาไทย)", "View Thai PDF")}
+            </button>
+            <button type="button" className="btn btn-sky" onClick={() => setPdf({ url: BOOK_PDF_EN, name: tx("เอกสารประกอบการเรียน ฉบับภาษาอังกฤษ (45 หน้า)", "Study Material — English Edition (45 Pages)"), downloadName: BOOK_NAME_EN })}>
+              <Icon name="book" /> {tx("เปิดดู PDF (ฉบับภาษาอังกฤษ)", "View English Edition PDF")}
+            </button>
+            <button type="button" className="btn" onClick={() => downloadFile(standaloneDoc(content.units, bookFile), bookFile)}>
+              <Icon name="download" /> {tx("ฉบับดิจิทัล (.html)", "Digital Edition (.html)")}
+            </button>
           </>
         }
       >
+        <div className="legal-grid-2" style={{ marginBottom: 14 }}>
+          <div className="legal-box" style={{ margin: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10 }}>
+            <div>
+              <div className="row between" style={{ gap: 6, marginBottom: 6 }}>
+                <span className="seal-badge seal-info">{tx("ฉบับภาษาไทย", "Thai Edition")}</span>
+                <span className="small muted num">{tx("PDF · 82 หน้า", "PDF · 82 Pages")}</span>
+              </div>
+              <h4 style={{ margin: "0 0 4px" }}>{tx("เอกสารประกอบการเรียน รายวิชาสังคมศึกษา 6 (ฉบับภาษาไทย)", "Social Studies 6 Study Material (Thai Edition)")}</h4>
+              <p className="small muted" style={{ margin: 0 }}>
+                {tx("เรื่อง กฎหมายที่ประชาชนควรรู้ ครบทั้ง 5 หน่วยการเรียนรู้ โดย ครูนฤเบศ พานิชย์ โรงเรียนสวนกุหลาบวิทยาลัย ธนบุรี", "Laws Citizens Should Know — Complete 5 units in Thai by Teacher Narubet Phanich, Suankularb Wittayalai Thonburi School.")}
+              </p>
+            </div>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <button type="button" className="btn btn-sky btn-sm" onClick={() => setPdf({ url: BOOK_PDF, name: tx("เอกสารประกอบการเรียน ฉบับภาษาไทย (82 หน้า)", "Study Material — Thai Edition (82 Pages)"), downloadName: BOOK_NAME })}>
+                <Icon name="book" size={14} /> {tx("เปิดอ่านออนไลน์", "Read Online")}
+              </button>
+              <a className="btn btn-primary btn-sm" href={BOOK_PDF} download={BOOK_NAME}>
+                <Icon name="download" size={14} /> {tx("ดาวน์โหลด PDF (ภาษาไทย)", "Download Thai PDF")}
+              </a>
+            </div>
+          </div>
+
+          <div className="legal-box" style={{ margin: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 10 }}>
+            <div>
+              <div className="row between" style={{ gap: 6, marginBottom: 6 }}>
+                <span className="seal-badge seal-pass">{tx("ฉบับภาษาอังกฤษ (English Edition)", "English Edition (ฉบับภาษาอังกฤษ)")}</span>
+                <span className="small muted num">{tx("PDF · 45 หน้า", "PDF · 45 Pages")}</span>
+              </div>
+              <h4 style={{ margin: "0 0 4px" }}>{tx("เอกสารประกอบการเรียน ฉบับภาษาอังกฤษ — Study Material: Social Studies 6 (SO33102)", "Study Material: Social Studies 6 — English Edition (SO33102)")}</h4>
+              <p className="small muted" style={{ margin: 0 }}>
+                {tx("เอกสารประกอบการเรียนวิชาสังคมศึกษา 6 เรื่อง Laws Citizens Should Know ระดับชั้น ม.6 (Grade 12) ครบทั้ง 5 หน่วยและบรรณานุกรม โดย Mr. Narubet Phanich", "Grade 12 (Matthayom 6) English Edition covering Units 1–5 (Introduction to Law, Civil Law, Criminal Law, Important National Laws, Justice Process) & Bibliography by Mr. Narubet Phanich.")}
+              </p>
+            </div>
+            <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+              <button type="button" className="btn btn-sky btn-sm" onClick={() => setPdf({ url: BOOK_PDF_EN, name: tx("เอกสารประกอบการเรียน ฉบับภาษาอังกฤษ (45 หน้า)", "Study Material — English Edition (45 Pages)"), downloadName: BOOK_NAME_EN })}>
+                <Icon name="book" size={14} /> {tx("เปิดอ่านออนไลน์ (ฉบับภาษาอังกฤษ)", "Read Online (English)")}
+              </button>
+              <a className="btn btn-primary btn-sm" href={BOOK_PDF_EN} download={BOOK_NAME_EN}>
+                <Icon name="download" size={14} /> {tx("ดาวน์โหลด PDF (ฉบับภาษาอังกฤษ)", "Download English PDF")}
+              </a>
+            </div>
+          </div>
+        </div>
+
         <div className="row between">
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className={`btn btn-sm ${filter === "all" ? "btn-navy" : ""}`} onClick={() => setFilter("all")}>{tx("ทั้ง 5 หน่วย", "All 5 Units")}</button>
@@ -69,7 +121,7 @@ export default function Documents() {
               hidden
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) setPdf({ url: URL.createObjectURL(f), name: f.name });
+                if (f) setPdf({ url: URL.createObjectURL(f), name: f.name, downloadName: f.name });
               }}
             />
           </label>
@@ -81,13 +133,13 @@ export default function Documents() {
           <div className="panel-header">
             <h2>{pdf.name}</h2>
             <div className="row">
-              <a className="btn btn-sm" href={pdf.url} download={pdf.name}><Icon name="download" size={15} /> {tx("ดาวน์โหลด", "Download")}</a>
+              <a className="btn btn-sm" href={pdf.url} download={pdf.downloadName || pdf.name}><Icon name="download" size={15} /> {tx("ดาวน์โหลด", "Download")}</a>
               <button type="button" className="btn btn-sm" onClick={() => setPdf(null)}>{tx("ปิด", "Close")}</button>
             </div>
           </div>
           <div className="frame-box">
             <div className="sk" aria-hidden="true" />
-            <iframe key={pdf.url} src={pdf.url} title="PDF Viewer" onLoad={(e) => e.currentTarget.classList.add("loaded")} />
+            <iframe key={pdf.url} src={pdf.url} title={pdf.name || "PDF Viewer"} onLoad={(e) => e.currentTarget.classList.add("loaded")} />
           </div>
         </section>
       )}

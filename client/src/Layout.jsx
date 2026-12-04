@@ -76,7 +76,7 @@ export default function Layout() {
         })}
 
         <div className="nav-group">{tx("เอกสาร", "Documents")}</div>
-        <Item to="/documents" icon="book" label={tx("เอกสารประกอบการเรียน", "Study Textbook")} meta={tx("82 หน้า", "82 pp.")} />
+        <Item to="/documents" icon="book" label={tx("เอกสารประกอบการเรียน", "Study Textbook")} meta={tx("ไทย / EN", "TH / EN")} />
         <Item to="/report" icon="file" label={tx("ใบรายงานผล", "Progress Report")} />
         <Item to="/terms" icon="info" label={tx("คู่มือ & เงื่อนไข", "Guide & Terms")} />
 
