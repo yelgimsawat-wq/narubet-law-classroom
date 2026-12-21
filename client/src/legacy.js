@@ -840,6 +840,20 @@ export const UNIT4_PARLIAMENT_MEDIA = {
   summaryEn: "Supplementary learning media explaining constitutional checks and balances under the 2017 Constitution and parliamentary oversight mechanisms over the Cabinet (interpellations, general debates, and motions of no confidence)."
 };
 
+export const UNIT4_LABOR_VIDEO = {
+  id: "-7SYpBhOy08",
+  sectionId: "u4-s3",
+  shortTitle: "สิทธิตามกฎหมายแรงงาน",
+  title: "สื่อวิดีโอ: สิทธิตามกฎหมายแรงงาน",
+  titleEn: "Video Lesson: Rights Under Thai Labor Law",
+  channelName: "Interesting Facts with Narubet (@Narubet0310)",
+  watchUrl: "https://youtu.be/-7SYpBhOy08?si=yBnWcdmxwqZfrE_m",
+  embedUrl: "https://www.youtube.com/embed/-7SYpBhOy08",
+  thumbnailUrl: "https://i.ytimg.com/vi/-7SYpBhOy08/hqdefault.jpg",
+  summary: "สรุปสิทธิและหน้าที่ของลูกจ้างและนายจ้างตามกฎหมายคุ้มครองแรงงาน ค่าจ้าง ค่าล่วงเวลา วันหยุด วันลา ความปลอดภัยในการทำงาน และบทบาทของกรมสวัสดิการและคุ้มครองแรงงาน",
+  summaryEn: "Summary of employee and employer rights and duties under Thai Labor Protection Law, including wages, overtime, holidays, leave, occupational safety, and the Department of Labour Protection and Welfare."
+};
+
 export const UNIT4_PDPA_EXTERNAL_DATA = {
   apiEndpoint: "https://justicechannel.org/wp-json/wp/v2/posts/2340",
   remedyApiEndpoint: "https://justicechannel.org/wp-json/wp/v2/posts/9368",
