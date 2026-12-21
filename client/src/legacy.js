@@ -813,15 +813,15 @@ export const UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS = {
 };
 
 export const UNIT4_PARLIAMENT_MEDIA = {
-  id: "1_0otB5HKXF-o9Tcjlpw8LaQ8KuQyFTEP",
+  id: "13Pf_mMCuWjrvrCFEcbEEJq8jIQjNt06v",
   sectionId: "u4-s1",
   shortTitle: "รัฐสภา คุมเบรก รัฐบาล อย่างไร",
   title: "สื่อประกอบการเรียนรู้: รัฐสภา คุมเบรก รัฐบาล อย่างไร",
   titleEn: "Learning Media: How Parliament Checks and Balances the Government",
   source: "สื่อประกอบการเรียนหน่วยที่ 4 · Google Drive",
   sourceEn: "Unit 4 Learning Media · Google Drive",
-  viewUrl: "https://drive.google.com/file/d/1_0otB5HKXF-o9Tcjlpw8LaQ8KuQyFTEP/view?usp=drive_link",
-  embedUrl: "https://drive.google.com/file/d/1_0otB5HKXF-o9Tcjlpw8LaQ8KuQyFTEP/preview",
+  viewUrl: "https://drive.google.com/file/d/13Pf_mMCuWjrvrCFEcbEEJq8jIQjNt06v/view?usp=sharing",
+  embedUrl: "https://drive.google.com/file/d/13Pf_mMCuWjrvrCFEcbEEJq8jIQjNt06v/preview",
   summary: "สื่อเสริมความรู้เรื่องการถ่วงดุลอำนาจตามรัฐธรรมนูญ พ.ศ. 2560 และกลไกการควบคุมการบริหารราชการแผ่นดินของรัฐบาลโดยรัฐสภา (การตั้งกระทู้ถาม การอภิปรายทั่วไป และการลงมติไม่ไว้วางใจ)",
   summaryEn: "Supplementary learning media explaining constitutional checks and balances under the 2017 Constitution and parliamentary oversight mechanisms over the Cabinet (interpellations, general debates, and motions of no confidence)."
 };
