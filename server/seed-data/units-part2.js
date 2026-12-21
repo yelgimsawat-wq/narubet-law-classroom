@@ -678,6 +678,14 @@ window.UNITS_PART2 = [
         ]
       },
       {
+        type: "youtube",
+        title: "สื่อวิดีโอ: รัฐธรรมนูญ ปี 60 (รัฐธรรมนูญไทย 2560)",
+        source: "Interesting Facts with Narubet · YouTube (@Narubet0310)",
+        summary: "สรุปสาระสำคัญของรัฐธรรมนูญแห่งราชอาณาจักรไทย พุทธศักราช 2560 (16 หมวด 279 มาตรา) สิทธิ เสรีภาพ หน้าที่ของปวงชนชาวไทย โครงสร้างรัฐสภา คณะรัฐมนตรี ศาล 4 ระบบ และองค์กรอิสระ 5 องค์กร",
+        embedUrl: "https://www.youtube.com/embed/5zPXr4TyGQc",
+        url: "https://youtu.be/5zPXr4TyGQc?si=9VF7D2vrYCpJyepT"
+      },
+      {
         type: "link",
         title: "สื่อประกอบการเรียนรู้: รัฐสภา คุมเบรก รัฐบาล อย่างไร",
         source: "สื่อการเรียนรู้หน่วยที่ 4 · Google Drive",

@@ -5,7 +5,7 @@ import { api } from "../api.js";
 import { BilingualHtml, LangToggle, translateDomNode, translateToEnglish, useLang, useLocalizedUnit } from "../i18n.jsx";
 import { Html, Icon, has } from "../ui.jsx";
 import { QuizRunner, shuffle } from "../Quiz.jsx";
-import { UNIT1_YOUTUBE_VIDEOS, UNIT2_YOUTUBE_VIDEOS, UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS, UNIT3_YOUTUBE_VIDEOS, UNIT4_PARLIAMENT_MEDIA, UNIT4_PDPA_EXTERNAL_DATA, complianceCard, getUnitExternalCasesHtml, getUnitInfographicSvg, renderInteractiveSimulator, updateSimulator } from "../legacy.js";
+import { UNIT1_YOUTUBE_VIDEOS, UNIT2_YOUTUBE_VIDEOS, UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS, UNIT3_YOUTUBE_VIDEOS, UNIT4_CONSTITUTION_VIDEO, UNIT4_PARLIAMENT_MEDIA, UNIT4_PDPA_EXTERNAL_DATA, complianceCard, getUnitExternalCasesHtml, getUnitInfographicSvg, renderInteractiveSimulator, updateSimulator } from "../legacy.js";
 
 const TABS = ["content", "interactive", "media", "pretest", "posttest", "minigame"];
 
@@ -537,6 +537,56 @@ const PDPA_FILTERS = [
   ["penalty", "บทลงโทษ & อายุความฟ้องคดี", "Penalties & Prescription Period"]
 ];
 
+export function Unit4ConstitutionVideoCard() {
+  const { tx } = useLang();
+  const yt = UNIT4_CONSTITUTION_VIDEO;
+  if (!yt) return null;
+  return (
+    <div className="legal-box" style={{ marginTop: 16, marginBottom: 14 }}>
+      <div className="row between" style={{ gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+        <div>
+          <div className="row" style={{ gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+            <span className="seal-badge seal-alert">{tx("สื่อวิดีโอ YouTube", "YouTube Video")}</span>
+            <span className="seal-badge seal-info">{tx(yt.shortTitle, "2017 Constitution")}</span>
+          </div>
+          <h4 style={{ margin: 0, color: "var(--crimson-seal)" }}>{tx(yt.title, yt.titleEn)}</h4>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>
+            {tx("ช่องผู้จัดทำ", "Channel")}: <strong>{yt.channelName}</strong> · {tx(yt.summary, yt.summaryEn)}
+          </p>
+        </div>
+        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          <a className="btn btn-primary btn-sm" href={yt.watchUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="play" size={14} /> {tx("เปิดดูบน YouTube ↗", "Watch on YouTube ↗")}
+          </a>
+        </div>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          maxWidth: 780,
+          margin: "0 auto",
+          aspectRatio: "16 / 9",
+          borderRadius: 10,
+          overflow: "hidden",
+          border: "1px solid var(--line)",
+          background: "#09090B"
+        }}
+      >
+        <iframe
+          src={yt.embedUrl}
+          title={tx(yt.title, yt.titleEn)}
+          loading="lazy"
+          style={{ width: "100%", height: "100%", border: 0, display: "block" }}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
+    </div>
+  );
+}
+
 export function Unit4ParliamentMediaCard() {
   const { tx } = useLang();
   const m = UNIT4_PARLIAMENT_MEDIA;
@@ -954,6 +1004,13 @@ function Media({ unit }) {
         <>
           <div className="unit-section-block">
             <div className="unit-section-header">
+              <h3>{tx("สื่อวิดีโอ: รัฐธรรมนูญ ปี 60 (รัฐธรรมนูญไทย 2560)", "Video Lesson: Constitution of Thailand B.E. 2560 (2017)")}</h3>
+              <span className="seal-badge seal-alert">YouTube · Interesting Facts with Narubet</span>
+            </div>
+            <Unit4ConstitutionVideoCard />
+          </div>
+          <div className="unit-section-block">
+            <div className="unit-section-header">
               <h3>{tx("สื่อประกอบการเรียนรู้: รัฐสภา คุมเบรก รัฐบาล อย่างไร", "Learning Media: How Parliament Checks and Balances the Government")}</h3>
               <span className="seal-badge seal-info">Google Drive · {tx("รัฐธรรมนูญ พ.ศ. 2560", "2017 Constitution")}</span>
             </div>
@@ -986,7 +1043,7 @@ function Media({ unit }) {
           if (Number(unit.id) === 3 && UNIT3_YOUTUBE_VIDEOS.some((v) => res.embedUrl?.includes(v.id) || res.url?.includes(v.id))) {
             return false;
           }
-          if (Number(unit.id) === 4 && (res.embedUrl?.includes("iu9D7HEnpKE") || res.url?.includes("iu9D7HEnpKE") || res.embedUrl?.includes(UNIT4_PARLIAMENT_MEDIA.id) || res.url?.includes(UNIT4_PARLIAMENT_MEDIA.id))) {
+          if (Number(unit.id) === 4 && (res.embedUrl?.includes("iu9D7HEnpKE") || res.url?.includes("iu9D7HEnpKE") || res.embedUrl?.includes(UNIT4_CONSTITUTION_VIDEO.id) || res.url?.includes(UNIT4_CONSTITUTION_VIDEO.id) || res.embedUrl?.includes(UNIT4_PARLIAMENT_MEDIA.id) || res.url?.includes(UNIT4_PARLIAMENT_MEDIA.id))) {
             return false;
           }
           return true;
@@ -1310,7 +1367,10 @@ export default function Unit() {
                 <PropertyOffensesExternalGallery />
               )}
               {Number(unit.id) === 4 && (sec.id === "u4-s1" || sec.title?.includes("รัฐธรรมนูญ") || sec.title?.includes("Constitution")) && (
-                <Unit4ParliamentMediaCard />
+                <>
+                  <Unit4ConstitutionVideoCard />
+                  <Unit4ParliamentMediaCard />
+                </>
               )}
               {Number(unit.id) === 4 && (sec.id === "u4-s4" || sec.title?.includes("PDPA") || sec.title?.includes("คุ้มครองข้อมูลส่วนบุคคล")) && (
                 <PdpaExternalGallery />

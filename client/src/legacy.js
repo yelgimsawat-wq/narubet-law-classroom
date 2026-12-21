@@ -812,6 +812,20 @@ export const UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS = {
   ]
 };
 
+export const UNIT4_CONSTITUTION_VIDEO = {
+  id: "5zPXr4TyGQc",
+  sectionId: "u4-s1",
+  shortTitle: "รัฐธรรมนูญ ปี 60",
+  title: "สื่อวิดีโอ: รัฐธรรมนูญ ปี 60 (รัฐธรรมนูญไทย 2560)",
+  titleEn: "Video Lesson: Constitution of Thailand B.E. 2560 (2017)",
+  channelName: "Interesting Facts with Narubet (@Narubet0310)",
+  watchUrl: "https://youtu.be/5zPXr4TyGQc?si=9VF7D2vrYCpJyepT",
+  embedUrl: "https://www.youtube.com/embed/5zPXr4TyGQc",
+  thumbnailUrl: "https://i.ytimg.com/vi/5zPXr4TyGQc/hqdefault.jpg",
+  summary: "สรุปสาระสำคัญของรัฐธรรมนูญแห่งราชอาณาจักรไทย พุทธศักราช 2560 (16 หมวด 279 มาตรา) สิทธิ เสรีภาพ และหน้าที่ของปวงชนชาวไทย โครงสร้างรัฐสภา คณะรัฐมนตรี ศาล 4 ระบบ และองค์กรอิสระ 5 องค์กร",
+  summaryEn: "Overview of the Constitution of the Kingdom of Thailand B.E. 2560 (2017) — 16 Chapters, 279 Sections, rights, liberties, and duties of Thai citizens, Parliament, Cabinet, 4 Court systems, and 5 Independent Organs."
+};
+
 export const UNIT4_PARLIAMENT_MEDIA = {
   id: "13Pf_mMCuWjrvrCFEcbEEJq8jIQjNt06v",
   sectionId: "u4-s1",
