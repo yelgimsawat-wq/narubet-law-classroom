@@ -678,6 +678,14 @@ window.UNITS_PART2 = [
         ]
       },
       {
+        type: "link",
+        title: "สื่อประกอบการเรียนรู้: รัฐสภา คุมเบรก รัฐบาล อย่างไร",
+        source: "สื่อการเรียนรู้หน่วยที่ 4 · Google Drive",
+        summary: "สื่อเสริมความรู้เรื่องการถ่วงดุลอำนาจตามรัฐธรรมนูญ พ.ศ. 2560 และกลไกการควบคุมการบริหารราชการแผ่นดินของรัฐบาลโดยรัฐสภา",
+        embedUrl: "https://drive.google.com/file/d/1_0otB5HKXF-o9Tcjlpw8LaQ8KuQyFTEP/preview",
+        url: "https://drive.google.com/file/d/1_0otB5HKXF-o9Tcjlpw8LaQ8KuQyFTEP/view?usp=drive_link"
+      },
+      {
         type: "youtube",
         title: "สื่อวิดีโอ: PDPA น่ารู้ (PDPA ใกล้ตัวกว่าที่คิด — เคารพสิทธิ์ ข้อมูลของกันและกัน)",
         source: "Interesting Facts with Narubet · YouTube (@Narubet0310)",

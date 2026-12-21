@@ -5,7 +5,7 @@ import { api } from "../api.js";
 import { BilingualHtml, LangToggle, translateDomNode, translateToEnglish, useLang, useLocalizedUnit } from "../i18n.jsx";
 import { Html, Icon, has } from "../ui.jsx";
 import { QuizRunner, shuffle } from "../Quiz.jsx";
-import { UNIT1_YOUTUBE_VIDEOS, UNIT2_YOUTUBE_VIDEOS, UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS, UNIT3_YOUTUBE_VIDEOS, UNIT4_PDPA_EXTERNAL_DATA, complianceCard, getUnitExternalCasesHtml, getUnitInfographicSvg, renderInteractiveSimulator, updateSimulator } from "../legacy.js";
+import { UNIT1_YOUTUBE_VIDEOS, UNIT2_YOUTUBE_VIDEOS, UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS, UNIT3_YOUTUBE_VIDEOS, UNIT4_PARLIAMENT_MEDIA, UNIT4_PDPA_EXTERNAL_DATA, complianceCard, getUnitExternalCasesHtml, getUnitInfographicSvg, renderInteractiveSimulator, updateSimulator } from "../legacy.js";
 
 const TABS = ["content", "interactive", "media", "pretest", "posttest", "minigame"];
 
@@ -537,6 +537,55 @@ const PDPA_FILTERS = [
   ["penalty", "บทลงโทษ & อายุความฟ้องคดี", "Penalties & Prescription Period"]
 ];
 
+export function Unit4ParliamentMediaCard() {
+  const { tx } = useLang();
+  const m = UNIT4_PARLIAMENT_MEDIA;
+  if (!m) return null;
+  return (
+    <div className="legal-box" style={{ marginTop: 16, marginBottom: 14 }}>
+      <div className="row between" style={{ gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+        <div>
+          <div className="row" style={{ gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+            <span className="seal-badge seal-alert">{tx("สื่อการเรียนรู้ · Google Drive", "Learning Media · Google Drive")}</span>
+            <span className="seal-badge seal-info">{tx("หัวข้อที่ 1 · รัฐธรรมนูญและรัฐสภา", "Topic 1 · Constitution & Parliament")}</span>
+          </div>
+          <h4 style={{ margin: 0, color: "var(--crimson-seal)" }}>{tx(m.title, m.titleEn)}</h4>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>
+            {tx(m.summary, m.summaryEn)}
+          </p>
+        </div>
+        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          <a className="btn btn-primary btn-sm" href={m.viewUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="book" size={14} /> {tx("เปิดดูบน Google Drive ↗", "Open on Google Drive ↗")}
+          </a>
+        </div>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          maxWidth: 840,
+          margin: "0 auto",
+          height: 520,
+          borderRadius: 10,
+          overflow: "hidden",
+          border: "1px solid var(--line)",
+          background: "#FFFFFF"
+        }}
+      >
+        <iframe
+          src={m.embedUrl}
+          title={tx(m.title, m.titleEn)}
+          loading="lazy"
+          style={{ width: "100%", height: "100%", border: 0, display: "block" }}
+          allow="autoplay; fullscreen"
+          allowFullScreen
+        />
+      </div>
+    </div>
+  );
+}
+
 export function PdpaYoutubeVideoCard() {
   const { tx } = useLang();
   const yt = UNIT4_PDPA_EXTERNAL_DATA.youtubeVideo;
@@ -905,6 +954,13 @@ function Media({ unit }) {
         <>
           <div className="unit-section-block">
             <div className="unit-section-header">
+              <h3>{tx("สื่อประกอบการเรียนรู้: รัฐสภา คุมเบรก รัฐบาล อย่างไร", "Learning Media: How Parliament Checks and Balances the Government")}</h3>
+              <span className="seal-badge seal-info">Google Drive · {tx("รัฐธรรมนูญ พ.ศ. 2560", "2017 Constitution")}</span>
+            </div>
+            <Unit4ParliamentMediaCard />
+          </div>
+          <div className="unit-section-block">
+            <div className="unit-section-header">
               <h3>{tx("สื่อวิดีโอ: PDPA น่ารู้ (PDPA ใกล้ตัวกว่าที่คิด — เคารพสิทธิ์ ข้อมูลของกันและกัน)", "Video Lesson: Essential PDPA (Personal Data Protection in Everyday Life)")}</h3>
               <span className="seal-badge seal-alert">YouTube · Interesting Facts with Narubet</span>
             </div>
@@ -930,7 +986,7 @@ function Media({ unit }) {
           if (Number(unit.id) === 3 && UNIT3_YOUTUBE_VIDEOS.some((v) => res.embedUrl?.includes(v.id) || res.url?.includes(v.id))) {
             return false;
           }
-          if (Number(unit.id) === 4 && (res.embedUrl?.includes("iu9D7HEnpKE") || res.url?.includes("iu9D7HEnpKE"))) {
+          if (Number(unit.id) === 4 && (res.embedUrl?.includes("iu9D7HEnpKE") || res.url?.includes("iu9D7HEnpKE") || res.embedUrl?.includes(UNIT4_PARLIAMENT_MEDIA.id) || res.url?.includes(UNIT4_PARLIAMENT_MEDIA.id))) {
             return false;
           }
           return true;
@@ -1252,6 +1308,9 @@ export default function Unit() {
               {Number(unit.id) === 3 && <Unit3SectionVideos section={sec} />}
               {Number(unit.id) === 3 && (sec.id === "u3-s3" || sec.title?.includes("ความผิดต่อทรัพย์") || sec.title?.includes("Property")) && (
                 <PropertyOffensesExternalGallery />
+              )}
+              {Number(unit.id) === 4 && (sec.id === "u4-s1" || sec.title?.includes("รัฐธรรมนูญ") || sec.title?.includes("Constitution")) && (
+                <Unit4ParliamentMediaCard />
               )}
               {Number(unit.id) === 4 && (sec.id === "u4-s4" || sec.title?.includes("PDPA") || sec.title?.includes("คุ้มครองข้อมูลส่วนบุคคล")) && (
                 <PdpaExternalGallery />
