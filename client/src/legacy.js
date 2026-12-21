@@ -854,6 +854,20 @@ export const UNIT4_LABOR_VIDEO = {
   summaryEn: "Summary of employee and employer rights and duties under Thai Labor Protection Law, including wages, overtime, holidays, leave, occupational safety, and the Department of Labour Protection and Welfare."
 };
 
+export const UNIT4_MILITARY_VIDEO = {
+  id: "KtsJuEbs4oY",
+  sectionId: "u4-s3",
+  shortTitle: "กฎหมายรับราชการทหาร",
+  title: "สื่อวิดีโอ: กฎหมายรับราชการทหาร (พ.ร.บ.รับราชการทหาร พ.ศ. 2497)",
+  titleEn: "Video Lesson: Thai Military Service Law (Military Service Act B.E. 2497)",
+  channelName: "Interesting Facts with Narubet (@Narubet0310)",
+  watchUrl: "https://youtu.be/KtsJuEbs4oY?si=MI0jdndcSnKrZXnY",
+  embedUrl: "https://www.youtube.com/embed/KtsJuEbs4oY",
+  thumbnailUrl: "https://i.ytimg.com/vi/KtsJuEbs4oY/hqdefault.jpg",
+  summary: "อธิบายขั้นตอนการลงบัญชีทหารกองเกินและรับใบสำคัญ สด.9 เมื่อชายสัญชาติไทยอายุครบ 17 ปีบริบูรณ์ การตรวจเลือกเข้ารับราชการทหาร ข้อยกเว้น และการผ่อนผันตาม พ.ร.บ.รับราชการทหาร พ.ศ. 2497",
+  summaryEn: "Explains military reserve registration (Form Sor.Dor.9) for Thai males reaching age 17, conscription procedures, permanent exemptions, and deferments under the Military Service Act B.E. 2497 (1954)."
+};
+
 export const UNIT4_PDPA_EXTERNAL_DATA = {
   apiEndpoint: "https://justicechannel.org/wp-json/wp/v2/posts/2340",
   remedyApiEndpoint: "https://justicechannel.org/wp-json/wp/v2/posts/9368",
