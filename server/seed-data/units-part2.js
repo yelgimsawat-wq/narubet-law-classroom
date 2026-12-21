@@ -710,6 +710,13 @@ window.UNITS_PART2 = [
         url: "https://youtu.be/KtsJuEbs4oY?si=MI0jdndcSnKrZXnY"
       },
       {
+        type: "link",
+        title: "สื่อการ์ตูน: รู้ทันสิทธิผู้บริโภค ฉบับเบาสมอง",
+        source: "Google NotebookLM · สิทธิผู้บริโภค 5 ประการ (สคบ.)",
+        summary: "หลังถูกเสี่ยเค็มปฏิเสธการคืนเครื่องปั่นพัง พี่ป้องเจ้าหน้าที่ สคบ. ได้แนะนำสิทธิผู้บริโภค 5 ประการแก่ฟ้า ถ่ายทอดในรูปแบบการ์ตูนอ่านสนุก เข้าใจง่าย",
+        url: "https://notebooklm.link.google/qaEqp17aHv8V"
+      },
+      {
         type: "youtube",
         title: "สื่อวิดีโอ: PDPA น่ารู้ (PDPA ใกล้ตัวกว่าที่คิด — เคารพสิทธิ์ ข้อมูลของกันและกัน)",
         source: "Interesting Facts with Narubet · YouTube (@Narubet0310)",

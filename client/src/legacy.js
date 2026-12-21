@@ -868,6 +868,34 @@ export const UNIT4_MILITARY_VIDEO = {
   summaryEn: "Explains military reserve registration (Form Sor.Dor.9) for Thai males reaching age 17, conscription procedures, permanent exemptions, and deferments under the Military Service Act B.E. 2497 (1954)."
 };
 
+export const UNIT4_CONSUMER_CARTOON = {
+  id: "qaEqp17aHv8V",
+  artifactId: "5cd9cbdd-6574-4205-8313-6dade0690452",
+  sectionId: "u4-s3",
+  shortTitle: "รู้ทันสิทธิผู้บริโภค ฉบับเบาสมอง",
+  title: "สื่อการ์ตูน: รู้ทันสิทธิผู้บริโภค ฉบับเบาสมอง",
+  titleEn: "Comic Media: Consumer Rights Made Easy",
+  sourceName: "Google NotebookLM",
+  viewUrl: "https://notebooklm.link.google/qaEqp17aHv8V",
+  previewImageUrl: "https://www.gstatic.com/tailwind/_/static/comics/v2/social_preview.png",
+  summary: "หลังถูกเสี่ยเค็มปฏิเสธการคืนเครื่องปั่นพัง พี่ป้องเจ้าหน้าที่ สคบ. ได้แนะนำสิทธิผู้บริโภค 5 ประการแก่ฟ้า ถ่ายทอดในรูปแบบการ์ตูนอ่านสนุก เข้าใจง่าย",
+  summaryEn: "After a stingy shopkeeper refuses to refund a broken blender, Officer Pong from the OCPB introduces Fah to the 5 Consumer Rights in an engaging, easy-to-read comic format.",
+  highlights: [
+    "1. สิทธิได้รับข่าวสารและคำพรรณนาคุณภาพสินค้าที่ถูกต้อง",
+    "2. สิทธิมีอิสระในการเลือกหาสินค้าหรือบริการ",
+    "3. สิทธิได้รับความปลอดภัยจากการใช้สินค้าหรือบริการ",
+    "4. สิทธิได้รับความเป็นธรรมในการทำสัญญา",
+    "5. สิทธิได้รับการพิจารณาและชดเชยความเสียหาย"
+  ],
+  highlightsEn: [
+    "1. Right to receive accurate information and product descriptions",
+    "2. Right to freely choose goods or services",
+    "3. Right to safety in using goods or services",
+    "4. Right to fairness in entering into contracts",
+    "5. Right to consideration and compensation for damages"
+  ]
+};
+
 export const UNIT4_PDPA_EXTERNAL_DATA = {
   apiEndpoint: "https://justicechannel.org/wp-json/wp/v2/posts/2340",
   remedyApiEndpoint: "https://justicechannel.org/wp-json/wp/v2/posts/9368",

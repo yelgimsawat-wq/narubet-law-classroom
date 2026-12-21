@@ -5,7 +5,7 @@ import { api } from "../api.js";
 import { BilingualHtml, LangToggle, translateDomNode, translateToEnglish, useLang, useLocalizedUnit } from "../i18n.jsx";
 import { Html, Icon, has } from "../ui.jsx";
 import { QuizRunner, shuffle } from "../Quiz.jsx";
-import { UNIT1_YOUTUBE_VIDEOS, UNIT2_YOUTUBE_VIDEOS, UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS, UNIT3_YOUTUBE_VIDEOS, UNIT4_CONSTITUTION_VIDEO, UNIT4_LABOR_VIDEO, UNIT4_MILITARY_VIDEO, UNIT4_PARLIAMENT_MEDIA, UNIT4_PDPA_EXTERNAL_DATA, complianceCard, getUnitExternalCasesHtml, getUnitInfographicSvg, renderInteractiveSimulator, updateSimulator } from "../legacy.js";
+import { UNIT1_YOUTUBE_VIDEOS, UNIT2_YOUTUBE_VIDEOS, UNIT3_PROPERTY_OFFENSE_INFOGRAPHICS, UNIT3_YOUTUBE_VIDEOS, UNIT4_CONSTITUTION_VIDEO, UNIT4_CONSUMER_CARTOON, UNIT4_LABOR_VIDEO, UNIT4_MILITARY_VIDEO, UNIT4_PARLIAMENT_MEDIA, UNIT4_PDPA_EXTERNAL_DATA, complianceCard, getUnitExternalCasesHtml, getUnitInfographicSvg, renderInteractiveSimulator, updateSimulator } from "../legacy.js";
 
 const TABS = ["content", "interactive", "media", "pretest", "posttest", "minigame"];
 
@@ -736,6 +736,93 @@ export function Unit4MilitaryVideoCard() {
   );
 }
 
+export function Unit4ConsumerCartoonCard() {
+  const { lang, tx } = useLang();
+  const c = UNIT4_CONSUMER_CARTOON;
+  if (!c) return null;
+  const highlights = lang === "en" ? c.highlightsEn : c.highlights;
+  return (
+    <div className="legal-box" style={{ marginTop: 16, marginBottom: 14 }}>
+      <div className="row between" style={{ gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+        <div>
+          <div className="row" style={{ gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+            <span className="seal-badge seal-alert">{tx("สื่อการ์ตูน · NotebookLM", "Comic Media · NotebookLM")}</span>
+            <span className="seal-badge seal-info">{tx("หัวข้อที่ 3 · กฎหมายคุ้มครองผู้บริโภค (สคบ.)", "Topic 3 · Consumer Protection Law (OCPB)")}</span>
+          </div>
+          <h4 style={{ margin: 0, color: "var(--crimson-seal)" }}>{tx(c.title, c.titleEn)}</h4>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>
+            {tx("แหล่งสื่อ", "Source")}: <strong>{c.sourceName}</strong> · {tx(c.summary, c.summaryEn)}
+          </p>
+        </div>
+        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          <a className="btn btn-primary btn-sm" href={c.viewUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="book" size={14} /> {tx("เปิดอ่านการ์ตูน ↗", "Read Comic ↗")}
+          </a>
+        </div>
+      </div>
+      <a
+        href={c.viewUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: "block",
+          textDecoration: "none",
+          color: "inherit",
+          maxWidth: 780,
+          margin: "0 auto",
+          borderRadius: 12,
+          overflow: "hidden",
+          border: "1px solid var(--line)",
+          background: "var(--surface)"
+        }}
+      >
+        <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 8", background: "linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FCA5A5 100%)", overflow: "hidden" }}>
+          <img
+            src={c.previewImageUrl}
+            alt={tx(c.title, c.titleEn)}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "linear-gradient(180deg, rgba(15,23,42,0.08) 0%, rgba(15,23,42,0.72) 100%)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-end",
+              padding: "16px 18px",
+              color: "#FFFFFF"
+            }}
+          >
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.03em", opacity: 0.92 }}>
+              {tx("การ์ตูนความรู้กฎหมาย · คลิกเพื่อเปิดอ่านฉบับเต็มบน NotebookLM", "Legal Comic · Click to read full comic on NotebookLM")}
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>
+              {tx(c.shortTitle, "Consumer Rights Made Easy")}
+            </div>
+          </div>
+        </div>
+        <div style={{ padding: "12px 16px" }}>
+          <div className="small" style={{ fontWeight: 700, marginBottom: 6, color: "var(--crimson-seal)" }}>
+            {tx("สาระสำคัญในเรื่อง — สิทธิผู้บริโภค 5 ประการ:", "Key Takeaways — 5 Consumer Rights:")}
+          </div>
+          <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+            {highlights.map((item, idx) => (
+              <span key={idx} className="seal-badge seal-info" style={{ fontWeight: 500 }}>
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </a>
+    </div>
+  );
+}
+
 export function PdpaYoutubeVideoCard() {
   const { tx } = useLang();
   const yt = UNIT4_PDPA_EXTERNAL_DATA.youtubeVideo;
@@ -1132,6 +1219,13 @@ function Media({ unit }) {
           </div>
           <div className="unit-section-block">
             <div className="unit-section-header">
+              <h3>{tx("สื่อการ์ตูน: รู้ทันสิทธิผู้บริโภค ฉบับเบาสมอง", "Comic Media: Consumer Rights Made Easy")}</h3>
+              <span className="seal-badge seal-info">Google NotebookLM · {tx("สิทธิผู้บริโภค 5 ประการ", "5 Consumer Rights")}</span>
+            </div>
+            <Unit4ConsumerCartoonCard />
+          </div>
+          <div className="unit-section-block">
+            <div className="unit-section-header">
               <h3>{tx("สื่อวิดีโอ: PDPA น่ารู้ (PDPA ใกล้ตัวกว่าที่คิด — เคารพสิทธิ์ ข้อมูลของกันและกัน)", "Video Lesson: Essential PDPA (Personal Data Protection in Everyday Life)")}</h3>
               <span className="seal-badge seal-alert">YouTube · Interesting Facts with Narubet</span>
             </div>
@@ -1157,7 +1251,7 @@ function Media({ unit }) {
           if (Number(unit.id) === 3 && UNIT3_YOUTUBE_VIDEOS.some((v) => res.embedUrl?.includes(v.id) || res.url?.includes(v.id))) {
             return false;
           }
-          if (Number(unit.id) === 4 && (res.embedUrl?.includes("iu9D7HEnpKE") || res.url?.includes("iu9D7HEnpKE") || res.embedUrl?.includes(UNIT4_CONSTITUTION_VIDEO.id) || res.url?.includes(UNIT4_CONSTITUTION_VIDEO.id) || res.embedUrl?.includes(UNIT4_LABOR_VIDEO.id) || res.url?.includes(UNIT4_LABOR_VIDEO.id) || res.embedUrl?.includes(UNIT4_MILITARY_VIDEO.id) || res.url?.includes(UNIT4_MILITARY_VIDEO.id) || res.embedUrl?.includes(UNIT4_PARLIAMENT_MEDIA.id) || res.url?.includes(UNIT4_PARLIAMENT_MEDIA.id))) {
+          if (Number(unit.id) === 4 && (res.embedUrl?.includes("iu9D7HEnpKE") || res.url?.includes("iu9D7HEnpKE") || res.embedUrl?.includes(UNIT4_CONSTITUTION_VIDEO.id) || res.url?.includes(UNIT4_CONSTITUTION_VIDEO.id) || res.embedUrl?.includes(UNIT4_LABOR_VIDEO.id) || res.url?.includes(UNIT4_LABOR_VIDEO.id) || res.embedUrl?.includes(UNIT4_MILITARY_VIDEO.id) || res.url?.includes(UNIT4_MILITARY_VIDEO.id) || res.url?.includes(UNIT4_CONSUMER_CARTOON.id) || res.url?.includes(UNIT4_CONSUMER_CARTOON.artifactId) || res.embedUrl?.includes(UNIT4_PARLIAMENT_MEDIA.id) || res.url?.includes(UNIT4_PARLIAMENT_MEDIA.id))) {
             return false;
           }
           return true;
@@ -1490,6 +1584,7 @@ export default function Unit() {
                 <>
                   <Unit4LaborVideoCard />
                   <Unit4MilitaryVideoCard />
+                  <Unit4ConsumerCartoonCard />
                 </>
               )}
               {Number(unit.id) === 4 && (sec.id === "u4-s4" || sec.title?.includes("PDPA") || sec.title?.includes("คุ้มครองข้อมูลส่วนบุคคล")) && (
