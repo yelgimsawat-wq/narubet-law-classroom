@@ -67,6 +67,7 @@ export default function Dashboard() {
             <Link className="btn btn-primary" to="/diagnostic">
               <Icon name="compass" /> {d.completed ? tx("ทำแบบประเมินอีกครั้ง", "Retake Diagnostic") : tx("เริ่มแบบประเมิน", "Start Diagnostic")}
             </Link>
+            <Link className="btn btn-sky" to="/games"><Icon name="game" /> {tx("เกมเพื่อการศึกษา", "Games")}</Link>
             <Link className="btn" to="/documents"><Icon name="book" /> {tx("เอกสาร", "Textbook")}</Link>
           </>
         }

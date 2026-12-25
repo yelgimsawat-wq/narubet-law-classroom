@@ -67,6 +67,7 @@ export default function Layout() {
         <div className="nav-group">{isTeacher ? tx("มุมมองนักเรียน", "Student View") : tx("การเรียน", "Learning")}</div>
         <Item to="/" end icon="home" label={tx("แดชบอร์ด", "Dashboard")} />
         <Item to="/diagnostic" icon="compass" label={tx("ประเมินแรกเข้า 25 ข้อ", "Diagnostic Test (25 Qs)")} meta={d.completed ? `${d.totalScore}/25` : ""} />
+        <Item to="/games" icon="game" label={tx("เกมเพื่อการศึกษา", "Educational Games")} />
         <Item to="/search" icon="search" label={tx("ค้นหาคำสำคัญ", "Keyword Search")} />
 
         <div className="nav-group">{tx("หน่วยการเรียนรู้", "Learning Units")}</div>

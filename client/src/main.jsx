@@ -12,6 +12,7 @@ import Diagnostic from "./pages/Diagnostic.jsx";
 import Unit from "./pages/Unit.jsx";
 import Search from "./pages/Search.jsx";
 import Documents from "./pages/Documents.jsx";
+import Games from "./pages/Games.jsx";
 import Report from "./pages/Report.jsx";
 import Terms from "./pages/Terms.jsx";
 // Backoffice is teacher-only: keep it out of the bundle students download.
@@ -45,6 +46,7 @@ function App() {
         <Route path="diagnostic" element={<Diagnostic />} />
         <Route path="units/:id/:tab?" element={<Unit />} />
         <Route path="search" element={<Search />} />
+        <Route path="games" element={<Games />} />
         <Route path="documents" element={<Documents />} />
         <Route path="report" element={<Report />} />
         <Route path="terms" element={<Terms />} />
