@@ -10,6 +10,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     name: { type: String, required: true, trim: true },
     studentClass: { type: String, default: "" },
+    // เลขที่ในชั้นเรียน: null = ยังไม่กรอก (นักเรียนกรอกเองตอนเข้าเว็บครั้งแรก, ครูแก้ทับได้)
+    classNo: { type: Number, default: null },
     progress: { type: Mixed, default: emptyProgress }
   },
   { timestamps: true, minimize: false }

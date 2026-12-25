@@ -14,6 +14,7 @@ import Search from "./pages/Search.jsx";
 import Documents from "./pages/Documents.jsx";
 import Report from "./pages/Report.jsx";
 import Terms from "./pages/Terms.jsx";
+import ClassNoGate, { needsClassNo } from "./pages/ClassNoGate.jsx";
 // Backoffice is teacher-only: keep it out of the bundle students download.
 const Overview = lazy(() => import("./pages/teacher/Overview.jsx"));
 const Students = lazy(() => import("./pages/teacher/Students.jsx"));
@@ -25,6 +26,8 @@ function Protected({ teacher, children }) {
   if (loading) return teacher ? null : <ShellSkeleton />;
   if (!user) return <Navigate to="/login" replace />;
   if (teacher && user.role !== "teacher") return <Navigate to="/" replace />;
+  // นักเรียนที่ยังไม่กรอกเลขที่: บังคับกรอกก่อนใช้งานทุกหน้า
+  if (needsClassNo(user)) return <ClassNoGate />;
   return teacher ? <Suspense fallback={<PageSkeleton stats rows={5} />}>{children}</Suspense> : children;
 }
 

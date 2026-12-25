@@ -17,6 +17,21 @@ export function studentFieldsError({ name, studentClass, studentId, password }, 
   return null;
 }
 
+export const MAX_CLASS_NO = 60;
+
+// ห้องที่ต้องมีเลขที่ (ครู/บุคคลทั่วไป ไม่ต้องกรอก)
+export const needsClassNo = (studentClass) => /^ม\.6\/\d+$/.test(studentClass || "");
+
+export function classNoError(v) {
+  if (!Number.isInteger(v) || v < 1 || v > MAX_CLASS_NO) return `เลขที่ต้องเป็นตัวเลข 1–${MAX_CLASS_NO}`;
+  return null;
+}
+
+// หาเพื่อนร่วมห้องที่ใช้เลขที่นี้ไปแล้ว (กันกรอกชนกัน)
+export async function classNoTakenBy(studentClass, classNo, exceptId) {
+  return User.findOne({ _id: { $ne: exceptId }, studentClass, classNo });
+}
+
 r.post("/auth/register", async (req, res) => {
   const err = studentFieldsError(req.body);
   if (err) return res.status(400).json({ error: err });
@@ -76,6 +91,24 @@ r.patch("/me", async (req, res) => {
   }
   if (str(req.body.name)) user.name = str(req.body.name);
   if (CLASSES.includes(req.body.studentClass)) user.studentClass = req.body.studentClass;
+  await user.save();
+  res.json(user);
+});
+
+r.patch("/me/class-no", async (req, res) => {
+  const user = await loadMe(req, res);
+  if (!user) return;
+  const classNo = Number(req.body.classNo);
+  const err = classNoError(classNo);
+  if (err) return res.status(400).json({ error: err });
+  if (!needsClassNo(user.studentClass)) return res.status(400).json({ error: "กลุ่มนี้ไม่ต้องกรอกเลขที่" });
+  const taken = await classNoTakenBy(user.studentClass, classNo, user._id);
+  if (taken) {
+    return res.status(409).json({
+      error: `เลขที่ ${classNo} ถูกใช้แล้วโดย ${taken.name} ในห้อง ${user.studentClass} — กรุณาตรวจสอบเลขที่ของตัวเองอีกครั้ง หากเลขที่ซ้ำจริงให้แจ้งครู`
+    });
+  }
+  user.classNo = classNo;
   await user.save();
   res.json(user);
 });
