@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { User, Content, CONTENT_KEYS, clearContentCache, getContent } from "./models.js";
 import { auth, teacherOnly } from "./auth.js";
 import { emptyProgress, applyScoreEdits } from "./grading.js";
-import { studentFieldsError } from "./api.js";
+import { studentFieldsError, classNoError, classNoTakenBy, needsClassNo } from "./api.js";
 
 const r = Router();
 r.use(auth, teacherOnly);
@@ -11,7 +11,7 @@ r.use(auth, teacherOnly);
 const findStudent = (id) => User.findOne({ _id: id, role: "student" });
 
 r.get("/students", async (_req, res) => {
-  res.json(await User.find({ role: "student" }).sort({ studentClass: 1, username: 1 }));
+  res.json(await User.find({ role: "student" }).sort({ studentClass: 1, classNo: 1, username: 1 }));
 });
 
 r.post("/students", async (req, res) => {
@@ -22,10 +22,19 @@ r.post("/students", async (req, res) => {
   if (username === "00000" && (await User.exists({ username: "00000" }))) {
     username = `00000#${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   }
+  let classNo = null;
+  if (req.body.classNo !== "" && req.body.classNo !== null && req.body.classNo !== undefined) {
+    classNo = Number(req.body.classNo);
+    const err2 = classNoError(classNo);
+    if (err2) return res.status(400).json({ error: err2 });
+    if (needsClassNo(studentClass) && (await classNoTakenBy(studentClass, classNo, null)))
+      return res.status(409).json({ error: `เลขที่ ${classNo} ถูกใช้แล้วในห้อง ${studentClass}` });
+  }
   const user = await User.create({
     username,
     name: name.trim(),
     studentClass,
+    classNo,
     passwordHash: await bcrypt.hash(password, 10)
   });
   res.status(201).json(user);
@@ -54,6 +63,19 @@ r.patch("/students/:id", async (req, res) => {
     }
   }
   if (req.body.password) user.passwordHash = await bcrypt.hash(req.body.password, 10);
+  if ("classNo" in req.body) {
+    const raw = req.body.classNo;
+    if (raw === "" || raw === null) {
+      user.classNo = null; // ล้างเลขที่ -> นักเรียนจะถูกถามใหม่ตอนเข้าเว็บ
+    } else {
+      const classNo = Number(raw);
+      const err2 = classNoError(classNo);
+      if (err2) return res.status(400).json({ error: err2 });
+      const taken = await classNoTakenBy(user.studentClass, classNo, user._id);
+      if (taken) return res.status(409).json({ error: `เลขที่ ${classNo} ถูกใช้แล้วโดย ${taken.name} ในห้อง ${user.studentClass}` });
+      user.classNo = classNo;
+    }
+  }
   await user.save();
   res.json(user);
 });

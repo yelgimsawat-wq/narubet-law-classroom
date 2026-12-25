@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "../../auth.jsx";
 import { api } from "../../api.js";
 import { useLang } from "../../i18n.jsx";
@@ -9,7 +10,7 @@ import { useStudents } from "./useStudents.js";
 function StudentForm({ initial, onSave, onCancel }) {
   const { tx } = useLang();
   const isNew = !initial;
-  const [f, setF] = useState({ name: initial?.name || "", studentClass: initial?.studentClass || "ม.6/1", studentId: initial?.username || "", password: "" });
+  const [f, setF] = useState({ name: initial?.name || "", studentClass: initial?.studentClass || "ม.6/1", studentId: initial?.username || "", classNo: initial?.classNo ? String(initial.classNo) : "", password: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -53,6 +54,10 @@ function StudentForm({ initial, onSave, onCancel }) {
           <input id="s-id" className="form-input num" value={f.studentId} onChange={set("studentId")} required />
         </div>
         <div className="form-field">
+          <label htmlFor="s-no">{tx("เลขที่ (เว้นว่างได้ — นักเรียนกรอกเองตอนเข้าเว็บ)", "Roll No. (optional — students fill it in themselves)")}</label>
+          <input id="s-no" className="form-input num" type="number" min="1" max="60" step="1" value={f.classNo} onChange={set("classNo")} placeholder={tx("เช่น 12", "e.g. 12")} />
+        </div>
+        <div className="form-field">
           <label htmlFor="s-pass">{isNew ? tx("รหัสผ่าน", "Password") : tx("ตั้งรหัสผ่านใหม่ (เว้นว่าง = ไม่เปลี่ยน)", "New Password (leave blank to keep current)")}</label>
           <input id="s-pass" className="form-input" type="text" value={f.password} onChange={set("password")} required={isNew} minLength={4} autoComplete="new-password" />
         </div>
@@ -67,17 +72,162 @@ function StudentForm({ initial, onSave, onCancel }) {
 }
 
 const UNITS = [1, 2, 3, 4, 5];
+
+// เรียง ห้อง -> เลขที่ -> รหัสประจำตัว (คนที่ยังไม่กรอกเลขที่ไปอยู่ท้ายห้อง)
+const byClassNo = (a, b) =>
+  String(a.studentClass).localeCompare(String(b.studentClass), "th", { numeric: true }) ||
+  (a.classNo ?? Infinity) - (b.classNo ?? Infinity) ||
+  String(a.username).localeCompare(String(b.username), "th", { numeric: true });
+
+// เลขที่ที่ซ้ำกันภายในห้องเดียวกัน -> Set ของ "ห้อง#เลขที่"
+function dupClassNoKeys(students) {
+  const seen = new Map();
+  const dup = new Set();
+  for (const s of students) {
+    if (!s.classNo) continue;
+    const k = `${s.studentClass}#${s.classNo}`;
+    if (seen.has(k)) dup.add(k);
+    else seen.set(k, s._id);
+  }
+  return dup;
+}
 const FIELDS = [["preScore", "ก่อนเรียน", "Pre-test"], ["postScore", "หลังเรียน", "Post-test"], ["gameScore", "มินิเกม", "Minigame"]];
 
 const missing = (s, u, f) => !has(s.progress.unitProgress[u]?.[f]);
 const allDone = (s) => s.progress.diagnostic.completed && UNITS.every((u) => FIELDS.every(([f]) => !missing(s, u, f)));
 
-function getTodoMap(tx) {
+// ช่องแก้เลขที่ในตาราง: พิมพ์ทับแล้วกด Enter หรือคลิกออก = บันทึกทันที
+function ClassNoCell({ s, onSaved, onError, warn }) {
+  const { tx } = useLang();
+  const [v, setV] = useState(s.classNo ? String(s.classNo) : "");
+  const [busy, setBusy] = useState(false);
+
+  async function commit() {
+    const next = v.trim();
+    const current = s.classNo ? String(s.classNo) : "";
+    if (next === current) return;
+    setBusy(true);
+    try {
+      onSaved(await api(`/admin/students/${s._id}`, {
+        method: "PATCH",
+        body: { name: s.name, studentClass: s.studentClass, classNo: next === "" ? null : Number(next) }
+      }));
+    } catch (e) {
+      setV(current); // ย้อนค่ากลับถ้าบันทึกไม่สำเร็จ
+      onError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <input
+      className="form-input num"
+      type="number"
+      min="1"
+      max="60"
+      step="1"
+      style={{ width: 64, padding: "4px 6px", textAlign: "center", ...(warn ? { borderColor: "var(--danger, #c0392b)" } : null) }}
+      value={v}
+      disabled={busy}
+      placeholder="–"
+      title={warn ? tx("เลขที่ซ้ำกับคนอื่นในห้องนี้", "Duplicate roll number in this class") : tx("แก้เลขที่", "Edit roll number")}
+      aria-label={`${tx("เลขที่ของ", "Roll number of")} ${s.name}`}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+    />
+  );
+}
+
+// เมนูจุดสามจุดของแต่ละแถว — วาดนอกตารางด้วย portal เพื่อไม่ให้ขอบตารางตัดเมนูทิ้ง
+function RowMenu({ items, label, disabled }) {
+  const { tx } = useLang();
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const menuRef = useRef(null);
+  const open = !!pos;
+
+  const place = () => {
+    const r = btnRef.current.getBoundingClientRect();
+    const width = 190;
+    setPos({
+      top: Math.min(r.bottom + 6, window.innerHeight - 8), // กันตกขอบล่าง
+      left: Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8))
+    });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setPos(null);
+    const onDown = (e) => {
+      if (!menuRef.current?.contains(e.target) && !btnRef.current?.contains(e.target)) close();
+    };
+    const onKey = (e) => e.key === "Escape" && close();
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true); // true = จับการเลื่อนในตารางด้วย
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        className="btn btn-sm btn-dots"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        title={tx("ตัวเลือก", "Options")}
+        onClick={() => (open ? setPos(null) : place())}
+      >
+        <Icon name="dots" size={18} strokeWidth="2.6" />
+      </button>
+      {open &&
+        createPortal(
+          <div ref={menuRef} className="row-menu" role="menu" style={{ top: pos.top, left: pos.left }}>
+            {items.map((it, i) =>
+              it === "sep" ? (
+                <div key={`sep${i}`} className="row-menu-sep" />
+              ) : (
+                <button
+                  key={it.key}
+                  type="button"
+                  role="menuitem"
+                  className={it.danger ? "row-menu-danger" : ""}
+                  onClick={() => {
+                    setPos(null);
+                    it.onClick();
+                  }}
+                >
+                  {it.icon && <Icon name={it.icon} size={15} />}
+                  {it.label}
+                </button>
+              )
+            )}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
+
+function getTodoMap(tx, dup = new Set()) {
   return {
     all: [tx("ทุกสถานะ", "All Statuses"), () => true],
     pending: [tx("ยังมีงานค้าง", "Pending Work"), (s) => !allDone(s)],
     done: [tx("ทำครบทุกงานแล้ว", "All Completed"), allDone],
     diag: [tx("ยังไม่ทำแบบประเมินแรกเข้า", "Diagnostic Not Taken"), (s) => !s.progress.diagnostic.completed],
+    noClassNo: [tx("ยังไม่กรอกเลขที่", "Roll No. Missing"), (s) => !s.classNo],
+    dupClassNo: [tx("เลขที่ซ้ำกันในห้อง", "Duplicate Roll No."), (s) => !!s.classNo && dup.has(`${s.studentClass}#${s.classNo}`)],
     ...Object.fromEntries(
       UNITS.flatMap((u) =>
         FIELDS.map(([f, thLabel, enLabel]) => [
@@ -161,12 +311,12 @@ function ScoreForm({ s, quizzes, onSave, onCancel }) {
 }
 
 function exportCsv(list) {
-  const header = ["ชื่อ-นามสกุล", "ชั้นเรียน", "รหัสประจำตัว", "ประเมินแรกเข้า(25)", "วันที่ประเมิน"];
+  const header = ["เลขที่", "ชื่อ-นามสกุล", "ชั้นเรียน", "รหัสประจำตัว", "ประเมินแรกเข้า(25)", "วันที่ประเมิน"];
   for (let u = 1; u <= 5; u++) header.push(`หน่วย${u}_ก่อนเรียน(20)`, `หน่วย${u}_หลังเรียน(20)`, `หน่วย${u}_มินิเกม(%)`);
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = list.map((s) => {
     const d = s.progress.diagnostic, up = s.progress.unitProgress;
-    const cells = [s.name, s.studentClass, s.username, d.completed ? d.totalScore : "", d.completed ? d.timestamp : ""];
+    const cells = [s.classNo ?? "", s.name, s.studentClass, s.username, d.completed ? d.totalScore : "", d.completed ? d.timestamp : ""];
     for (let u = 1; u <= 5; u++) cells.push(up[u]?.preScore, up[u]?.postScore, up[u]?.gameScore);
     return cells.map(q).join(",");
   });
@@ -243,9 +393,12 @@ export default function Students() {
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!students) return <PageSkeleton rows={6} />;
 
-  const TODO = getTodoMap(tx);
+  const dup = dupClassNoKeys(students);
+  const TODO = getTodoMap(tx, dup);
   const ql = q.trim().toLowerCase();
-  const base = students.filter((s) => (cls === "all" || s.studentClass === cls) && (!ql || `${s.name} ${s.username}`.toLowerCase().includes(ql)));
+  const base = students
+    .filter((s) => (cls === "all" || s.studentClass === cls) && (!ql || `${s.name} ${s.username}`.toLowerCase().includes(ql)))
+    .sort(byClassNo);
   const list = base.filter(TODO[todo][1]);
   const todoOption = (k) => <option key={k} value={k}>{TODO[k][0]} ({base.filter(TODO[k][1]).length})</option>;
   const filtered = cls !== "all" || ql || todo !== "all";
@@ -286,7 +439,7 @@ export default function Students() {
             {CLASSES.map((c) => <option key={c} value={c}>{c} ({students.filter((s) => s.studentClass === c).length})</option>)}
           </select>
           <select className="form-select" style={{ width: "auto" }} value={todo} onChange={(e) => setTodo(e.target.value)} aria-label={tx("กรองสถานะงาน", "Filter work status")}>
-            {["all", "pending", "done", "diag"].map(todoOption)}
+            {["all", "pending", "done", "diag", "noClassNo", "dupClassNo"].map(todoOption)}
             {UNITS.map((u) => <optgroup key={u} label={tx(`หน่วย ${u}`, `Unit ${u}`)}>{FIELDS.map(([f]) => todoOption(`${f}-${u}`))}</optgroup>)}
           </select>
           {filtered && <button type="button" className="btn btn-sm" onClick={() => { setCls("all"); setQ(""); setTodo("all"); }}>{tx("ล้างตัวกรอง", "Clear Filters")}</button>}
@@ -308,7 +461,7 @@ export default function Students() {
             <table className="legal-table stack-mobile">
               <thead>
                 <tr>
-                  <th>{tx("นักเรียน", "Student")}</th><th>{tx("ห้อง", "Class")}</th><th>{tx("แรกเข้า (25)", "Diagnostic (25)")}</th>
+                  <th>{tx("เลขที่", "No.")}</th><th>{tx("นักเรียน", "Student")}</th><th>{tx("ห้อง", "Class")}</th><th>{tx("แรกเข้า (25)", "Diagnostic (25)")}</th>
                   {[1, 2, 3, 4, 5].map((u) => <th key={u}>{tx(`หน่วย ${u}`, `Unit ${u}`)}<br /><span className="small">{tx("ก่อน/หลัง/เกม", "Pre/Post/Game")}</span></th>)}
                   <th></th>
                 </tr>
@@ -318,6 +471,14 @@ export default function Students() {
                   const d = s.progress.diagnostic;
                   return (
                     <tr key={s._id} style={busy?.endsWith(s._id) ? { opacity: 0.55, transition: "opacity 200ms" } : { transition: "opacity 200ms" }}>
+                      <td className="num" data-label={tx("เลขที่", "No.")}>
+                        <ClassNoCell
+                          s={s}
+                          warn={!!s.classNo && dup.has(`${s.studentClass}#${s.classNo}`)}
+                          onSaved={replace}
+                          onError={setToast}
+                        />
+                      </td>
                       <td><strong>{s.name}</strong><div className="small muted num">{s.username}</div></td>
                       <td data-label={tx("ห้อง", "Class")}>{s.studentClass}</td>
                       <td className="num" data-label={tx("แรกเข้า (25)", "Diagnostic (25)")}>{d.completed ? <strong>{d.totalScore}</strong> : <span className="seal-badge seal-warn">{tx("ยังไม่ทำ", "Not taken")}</span>}</td>
@@ -326,13 +487,18 @@ export default function Students() {
                         return <td key={u} className="num small" data-label={tx(`หน่วย ${u} ก่อน/หลัง/เกม`, `Unit ${u} Pre/Post/Game`)}>{score(p.preScore)} / <strong>{score(p.postScore)}</strong> / {has(p.gameScore) ? `${p.gameScore}%` : "–"}</td>;
                       })}
                       <td className="cell-action">
-                        <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-                          <button type="button" className="btn btn-sky btn-sm" onClick={() => setModal({ type: "report", s })}>{tx("รายงาน", "Report")}</button>
-                          <button type="button" className="btn btn-sm" onClick={() => setModal({ type: "scores", s })}>{tx("แก้คะแนน", "Scores")}</button>
-                          <button type="button" className="btn btn-sm" onClick={() => setModal({ type: "edit", s })} aria-label={`${tx("แก้ไข", "Edit")} ${s.name}`}><Icon name="edit" size={14} /></button>
-                          <button type="button" className="btn btn-sm" aria-busy={busy === `reset-${s._id}`} disabled={!!busy} onClick={() => resetProgress(s)}><span>{tx("ล้างคะแนน", "Reset")}</span></button>
-                          <button type="button" className="btn btn-sm btn-danger" aria-busy={busy === `del-${s._id}`} disabled={!!busy} onClick={() => remove(s)} aria-label={`${tx("ลบ", "Delete")} ${s.name}`}><Icon name="trash" size={14} /></button>
-                        </div>
+                        <RowMenu
+                          label={`${tx("ตัวเลือกของ", "Options for")} ${s.name}`}
+                          disabled={!!busy}
+                          items={[
+                            { key: "report", icon: "file", label: tx("รายงาน", "Report"), onClick: () => setModal({ type: "report", s }) },
+                            { key: "scores", icon: "chart", label: tx("แก้คะแนน", "Scores"), onClick: () => setModal({ type: "scores", s }) },
+                            { key: "edit", icon: "edit", label: tx("แก้ไขข้อมูล", "Edit"), onClick: () => setModal({ type: "edit", s }) },
+                            "sep",
+                            { key: "reset", icon: "stop", label: tx("ล้างคะแนน", "Reset Scores"), danger: true, onClick: () => resetProgress(s) },
+                            { key: "del", icon: "trash", label: tx("ลบบัญชี", "Delete Account"), danger: true, onClick: () => remove(s) }
+                          ]}
+                        />
                       </td>
                     </tr>
                   );
