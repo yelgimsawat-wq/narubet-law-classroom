@@ -801,3 +801,17 @@ a { color: var(--primary-ink); }
 
 /* ---------- Credit footer ---------- */
 .credit { text-align: center; font-size: 12px; color: var(--ink-3); padding: 24px 0 8px; }
+
+/* ---------- ตารางจัดการนักเรียน: ปุ่มจัดการต้องกดได้เสมอ ---------- */
+/* ตารางกว้างตามเนื้อหา ไม่บีบคอลัมน์จนชื่อตัดบรรทัด แล้วเลื่อนซ้ายขวาในกรอบแทน */
+@media (min-width: 641px) {
+  .students-table { width: max-content; min-width: 100%; }
+  /* ปุ่ม รายงาน/แก้คะแนน/ล้างคะแนน ตรึงไว้ขอบขวา ไม่ต้องเลื่อนไปหา */
+  .students-table .cell-action { position: sticky; right: 0; z-index: 2; background: var(--surface); box-shadow: -10px 0 10px -10px rgba(0, 0, 0, 0.3); }
+  .students-table th.cell-action { background: var(--surface-2); z-index: 3; }
+  .students-table tbody tr:hover .cell-action { background: #fdfbf7; }
+  /* คอลัมน์เลขที่: แคบที่สุดเท่าที่พอกรอกได้ */
+  .students-table .cell-classno { width: 1%; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+}
+/* แถบเลื่อนบาง ๆ ให้เห็นว่าเลื่อนได้ */
+.table-wrap { scrollbar-width: thin; }
