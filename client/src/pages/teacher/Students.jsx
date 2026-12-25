@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "../../auth.jsx";
 import { api } from "../../api.js";
 import { useLang } from "../../i18n.jsx";
@@ -136,6 +137,86 @@ function ClassNoCell({ s, onSaved, onError, warn }) {
       onBlur={commit}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
     />
+  );
+}
+
+// เมนูจุดสามจุดของแต่ละแถว — วาดนอกตารางด้วย portal เพื่อไม่ให้ขอบตารางตัดเมนูทิ้ง
+function RowMenu({ items, label, disabled }) {
+  const { tx } = useLang();
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const menuRef = useRef(null);
+  const open = !!pos;
+
+  const place = () => {
+    const r = btnRef.current.getBoundingClientRect();
+    const width = 190;
+    setPos({
+      top: Math.min(r.bottom + 6, window.innerHeight - 8), // กันตกขอบล่าง
+      left: Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8))
+    });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setPos(null);
+    const onDown = (e) => {
+      if (!menuRef.current?.contains(e.target) && !btnRef.current?.contains(e.target)) close();
+    };
+    const onKey = (e) => e.key === "Escape" && close();
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true); // true = จับการเลื่อนในตารางด้วย
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        className="btn btn-sm btn-dots"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        title={tx("ตัวเลือก", "Options")}
+        onClick={() => (open ? setPos(null) : place())}
+      >
+        <Icon name="dots" size={18} strokeWidth="2.6" />
+      </button>
+      {open &&
+        createPortal(
+          <div ref={menuRef} className="row-menu" role="menu" style={{ top: pos.top, left: pos.left }}>
+            {items.map((it, i) =>
+              it === "sep" ? (
+                <div key={`sep${i}`} className="row-menu-sep" />
+              ) : (
+                <button
+                  key={it.key}
+                  type="button"
+                  role="menuitem"
+                  className={it.danger ? "row-menu-danger" : ""}
+                  onClick={() => {
+                    setPos(null);
+                    it.onClick();
+                  }}
+                >
+                  {it.icon && <Icon name={it.icon} size={15} />}
+                  {it.label}
+                </button>
+              )
+            )}
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 
@@ -406,13 +487,18 @@ export default function Students() {
                         return <td key={u} className="num small" data-label={tx(`หน่วย ${u} ก่อน/หลัง/เกม`, `Unit ${u} Pre/Post/Game`)}>{score(p.preScore)} / <strong>{score(p.postScore)}</strong> / {has(p.gameScore) ? `${p.gameScore}%` : "–"}</td>;
                       })}
                       <td className="cell-action">
-                        <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-                          <button type="button" className="btn btn-sky btn-sm" onClick={() => setModal({ type: "report", s })}>{tx("รายงาน", "Report")}</button>
-                          <button type="button" className="btn btn-sm" onClick={() => setModal({ type: "scores", s })}>{tx("แก้คะแนน", "Scores")}</button>
-                          <button type="button" className="btn btn-sm" onClick={() => setModal({ type: "edit", s })} aria-label={`${tx("แก้ไข", "Edit")} ${s.name}`}><Icon name="edit" size={14} /></button>
-                          <button type="button" className="btn btn-sm" aria-busy={busy === `reset-${s._id}`} disabled={!!busy} onClick={() => resetProgress(s)}><span>{tx("ล้างคะแนน", "Reset")}</span></button>
-                          <button type="button" className="btn btn-sm btn-danger" aria-busy={busy === `del-${s._id}`} disabled={!!busy} onClick={() => remove(s)} aria-label={`${tx("ลบ", "Delete")} ${s.name}`}><Icon name="trash" size={14} /></button>
-                        </div>
+                        <RowMenu
+                          label={`${tx("ตัวเลือกของ", "Options for")} ${s.name}`}
+                          disabled={!!busy}
+                          items={[
+                            { key: "report", icon: "file", label: tx("รายงาน", "Report"), onClick: () => setModal({ type: "report", s }) },
+                            { key: "scores", icon: "chart", label: tx("แก้คะแนน", "Scores"), onClick: () => setModal({ type: "scores", s }) },
+                            { key: "edit", icon: "edit", label: tx("แก้ไขข้อมูล", "Edit"), onClick: () => setModal({ type: "edit", s }) },
+                            "sep",
+                            { key: "reset", icon: "stop", label: tx("ล้างคะแนน", "Reset Scores"), danger: true, onClick: () => resetProgress(s) },
+                            { key: "del", icon: "trash", label: tx("ลบบัญชี", "Delete Account"), danger: true, onClick: () => remove(s) }
+                          ]}
+                        />
                       </td>
                     </tr>
                   );
