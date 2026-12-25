@@ -805,7 +805,9 @@ a { color: var(--primary-ink); }
 /* ---------- ตารางจัดการนักเรียน: ปุ่มจัดการต้องกดได้เสมอ ---------- */
 /* ตารางกว้างตามเนื้อหา ไม่บีบคอลัมน์จนชื่อตัดบรรทัด แล้วเลื่อนซ้ายขวาในกรอบแทน */
 @media (min-width: 641px) {
-  .students-table { width: max-content; min-width: 100%; }
+  /* overflow:hidden ของ .legal-table ทำให้ตารางกลายเป็นกรอบเลื่อนของตัวเอง
+     คอลัมน์ที่ตรึงไว้เลยไม่ยึดกับกรอบ .table-wrap ต้องปลดตรงนี้ sticky ถึงทำงาน */
+  .students-table { width: max-content; min-width: 100%; overflow: visible; }
   /* ปุ่ม รายงาน/แก้คะแนน/ล้างคะแนน ตรึงไว้ขอบขวา ไม่ต้องเลื่อนไปหา */
   .students-table .cell-action { position: sticky; right: 0; z-index: 2; background: var(--surface); box-shadow: -10px 0 10px -10px rgba(0, 0, 0, 0.3); }
   .students-table th.cell-action { background: var(--surface-2); z-index: 3; }
