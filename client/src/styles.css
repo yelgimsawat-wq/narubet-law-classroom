@@ -811,4 +811,7 @@ a { color: var(--primary-ink); }
 .row-menu .row-menu-danger { color: var(--rose); }
 .row-menu .row-menu-danger:hover:not(:disabled) { background: var(--rose-soft); }
 .row-menu-sep { height: 1px; margin: 4px 6px; background: var(--line); }
-.btn-dots { min-height: 34px; padding: 4px 8px; border-radius: 10px; }
+/* ช่องปุ่มกว้างพอดีปุ่มเสมอ ไม่ถูกตารางบีบจนไอคอนแบนหาย */
+.btn-dots { min-height: 34px; min-width: 38px; padding: 4px 8px; border-radius: 10px; flex: 0 0 auto; }
+.btn-dots svg { flex: 0 0 auto; }
+th.cell-action, td.cell-action { width: 1%; white-space: nowrap; }
