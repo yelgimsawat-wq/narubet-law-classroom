@@ -126,7 +126,7 @@ function ClassNoCell({ s, onSaved, onError, warn }) {
       min="1"
       max="60"
       step="1"
-      style={{ width: 52, padding: "4px 4px", textAlign: "center", ...(warn ? { borderColor: "var(--danger, #c0392b)" } : null) }}
+      style={{ width: 64, padding: "4px 6px", textAlign: "center", ...(warn ? { borderColor: "var(--danger, #c0392b)" } : null) }}
       value={v}
       disabled={busy}
       placeholder="–"
@@ -377,12 +377,12 @@ export default function Students() {
           <p className="empty">{filtered ? tx("ไม่มีนักเรียนที่ตรงกับตัวกรอง", "No students match the selected filters.") : tx("ยังไม่มีนักเรียน — นักเรียนสมัครเองได้ที่หน้าเข้าสู่ระบบ หรือกด “เพิ่มนักเรียน”", "No students yet — students can register on the sign-in page or click “Add Student”.")}</p>
         ) : (
           <div className="table-wrap">
-            <table className="legal-table stack-mobile students-table">
+            <table className="legal-table stack-mobile">
               <thead>
                 <tr>
-                  <th className="cell-classno">{tx("เลขที่", "No.")}</th><th>{tx("นักเรียน", "Student")}</th><th>{tx("ห้อง", "Class")}</th><th>{tx("แรกเข้า (25)", "Diagnostic (25)")}</th>
+                  <th>{tx("เลขที่", "No.")}</th><th>{tx("นักเรียน", "Student")}</th><th>{tx("ห้อง", "Class")}</th><th>{tx("แรกเข้า (25)", "Diagnostic (25)")}</th>
                   {[1, 2, 3, 4, 5].map((u) => <th key={u}>{tx(`หน่วย ${u}`, `Unit ${u}`)}<br /><span className="small">{tx("ก่อน/หลัง/เกม", "Pre/Post/Game")}</span></th>)}
-                  <th className="cell-action"></th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -390,7 +390,7 @@ export default function Students() {
                   const d = s.progress.diagnostic;
                   return (
                     <tr key={s._id} style={busy?.endsWith(s._id) ? { opacity: 0.55, transition: "opacity 200ms" } : { transition: "opacity 200ms" }}>
-                      <td className="num cell-classno" data-label={tx("เลขที่", "No.")}>
+                      <td className="num" data-label={tx("เลขที่", "No.")}>
                         <ClassNoCell
                           s={s}
                           warn={!!s.classNo && dup.has(`${s.studentClass}#${s.classNo}`)}
